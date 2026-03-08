@@ -213,11 +213,6 @@ export function SpreadsheetEditor() {
     }
   }, [selectedCell, document]);
 
-  // Debug presences
-  useEffect(() => {
-    console.log('🎨 Presences in SpreadsheetEditor:', presences);
-  }, [presences]);
-
   const handleFormulaBarChange = useCallback(
     async (value: string) => {
       setFormulaBarValue(value);

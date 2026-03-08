@@ -40,18 +40,9 @@ if (typeof window !== 'undefined' && missingConfigKeys.length === 0) {
     auth = getAuth(app);
     db = getFirestore(app);
     rtdb = getDatabase(app);
-    
-    console.log('🔥 Firebase initialized:', {
-      hasApp: !!app,
-      hasAuth: !!auth,
-      hasDb: !!db,
-      hasRtdb: !!rtdb,
-      databaseURL: firebaseConfig.databaseURL
-    });
   } catch (error) {
     initializationError =
       error instanceof Error ? error.message : 'Unknown Firebase initialization error';
-    console.error('❌ Firebase initialization error:', initializationError);
   }
 }
 

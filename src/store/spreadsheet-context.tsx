@@ -110,43 +110,25 @@ export function SpreadsheetProvider({
 
   // Subscribe to presence updates
   useEffect(() => {
-    console.log('🔍 Presence subscription effect triggered:', { documentId, hasUser: !!user, hasRtdb: !!rtdb });
-    
-    if (!documentId || !user || !rtdb) {
-      console.warn('⚠️ Missing requirements for presence subscription:', { documentId, user: !!user, rtdb: !!rtdb });
-      return;
-    }
+    if (!documentId || !user || !rtdb) return;
 
     const rtdbInstance = rtdb;
 
     const presenceRef = ref(rtdbInstance, `documents/${documentId}/presence`);
 
-    console.log('🔗 Subscribing to presence at path:', `documents/${documentId}/presence`);
-
     const unsubscribe = onValue(presenceRef, (snapshot) => {
       const presenceData = snapshot.val();
       const presenceArray: Presence[] = [];
 
-      console.log('📡 Presence data received:', presenceData);
-      console.log('👤 Current user ID:', user.id);
-
       if (presenceData) {
         Object.values(presenceData).forEach((presence: any) => {
-          console.log('👥 Processing presence:', presence);
           if (presence.userId !== user.id) {
             presenceArray.push(presence);
-          } else {
-            console.log('⏭️ Skipping own presence');
           }
         });
-      } else {
-        console.log('❌ No presence data found in Firebase');
       }
 
-      console.log('✅ Final presences array:', presenceArray);
       setPresences(presenceArray);
-    }, (error) => {
-      console.error('❌ Error subscribing to presence:', error);
     });
 
     presenceUnsubscribeRef.current = unsubscribe;
@@ -155,12 +137,7 @@ export function SpreadsheetProvider({
 
   // Update presence when user is active
   useEffect(() => {
-    console.log('🔍 Presence effect triggered:', { documentId, hasUser: !!user, hasRtdb: !!rtdb });
-    
-    if (!documentId || !user || !rtdb) {
-      console.warn('⚠️ Missing requirements for presence:', { documentId, user: !!user, rtdb: !!rtdb });
-      return;
-    }
+    if (!documentId || !user || !rtdb) return;
 
     const rtdbInstance = rtdb;
 
@@ -173,21 +150,14 @@ export function SpreadsheetProvider({
       lastSeen: Date.now(),
     };
 
-    console.log('🔵 Setting presence for user:', presence);
-    set(presenceRef, presence).then(() => {
-      console.log('✅ Presence written successfully');
-    }).catch((error) => {
-      console.error('❌ Failed to write presence:', error);
-    });
+    set(presenceRef, presence);
 
     // Keep-alive: update presence every 5 seconds
     const interval = setInterval(() => {
-      console.log('💓 Keep-alive update for:', user.displayName);
       set(presenceRef, { ...presence, lastSeen: Date.now() });
     }, 5000);
 
     return () => {
-      console.log('🔴 Removing presence for:', user.displayName);
       clearInterval(interval);
       remove(presenceRef);
       if (presenceUnsubscribeRef.current) {

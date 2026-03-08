@@ -88,8 +88,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           };
           await setDoc(userDocRef, userData);
         }
-
-        console.log('👤 User loaded:', userData);
         setUser(userData);
       } else {
         setUser(null);
