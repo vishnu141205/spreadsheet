@@ -5,12 +5,13 @@ import { useAuth } from '@/store/auth-context';
 import { useRouter } from 'next/navigation';
 
 export function AuthForm() {
-  const { signInAsGuest, signUpWithEmail, signInWithEmail, configError } = useAuth();
+  const { signInAsGuest, signInWithGoogle, signUpWithEmail, signInWithEmail, configError } = useAuth();
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [guestDisplayName, setGuestDisplayName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -20,13 +21,36 @@ export function AuthForm() {
       return;
     }
 
+    if (!guestDisplayName.trim()) {
+      setError('Please enter a display name to continue as guest');
+      return;
+    }
+
     try {
       setLoading(true);
       setError('');
-      await signInAsGuest();
+      await signInAsGuest(guestDisplayName.trim());
       router.push('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to sign in as guest');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (configError) {
+      setError(configError);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError('');
+      await signInWithGoogle();
+      router.push('/');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to sign in with Google');
     } finally {
       setLoading(false);
     }
@@ -82,12 +106,29 @@ export function AuthForm() {
             </div>
           )}
 
+          <div className="mb-4 space-y-3">
+            <input
+              type="text"
+              placeholder="Display name for guest access"
+              value={guestDisplayName}
+              onChange={(e) => setGuestDisplayName(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              onClick={handleGuestSignIn}
+              disabled={loading || !!configError}
+              className="w-full px-4 py-3 bg-white border-2 border-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              {loading ? 'Loading...' : 'Continue as Guest'}
+            </button>
+          </div>
+
           <button
-            onClick={handleGuestSignIn}
+            onClick={handleGoogleSignIn}
             disabled={loading || !!configError}
-            className="w-full mb-6 px-4 py-3 bg-white border-2 border-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="w-full mb-6 px-4 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
-            {loading ? 'Loading...' : 'Continue as Guest'}
+            {loading ? 'Loading...' : 'Sign in with Google'}
           </button>
 
           <div className="relative mb-6">
@@ -106,7 +147,7 @@ export function AuthForm() {
                 placeholder="Display name"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             )}
 
@@ -116,7 +157,7 @@ export function AuthForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
 
             <input
@@ -125,7 +166,7 @@ export function AuthForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
 
             <button

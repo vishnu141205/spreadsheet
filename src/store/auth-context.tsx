@@ -26,7 +26,7 @@ interface AuthContextType {
   isLoading: boolean;
   configError: string | null;
   signInWithGoogle: () => Promise<void>;
-  signInAsGuest: () => Promise<void>;
+  signInAsGuest: (displayName?: string) => Promise<void>;
   signUpWithEmail: (email: string, password: string, displayName: string) => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -116,20 +116,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [requireFirebase]);
 
-  const signInAsGuest = useCallback(async () => {
+  const signInAsGuest = useCallback(async (displayName?: string) => {
     const services = requireFirebase();
     const result = await signInAnonymously(services.auth);
     const userRef = doc(services.db, 'users', result.user.uid);
     const userSnap = await getDoc(userRef);
+    const desiredName =
+      displayName?.trim() || `Guest ${Math.random().toString(36).substring(7).toUpperCase()}`;
 
     if (!userSnap.exists()) {
       const userData: User = {
         id: result.user.uid,
         email: '',
-        displayName: `Guest ${Math.random().toString(36).substring(7).toUpperCase()}`,
+        displayName: desiredName,
         color: getRandomColor(),
       };
       await setDoc(userRef, userData);
+      setUser(userData);
+      return;
+    }
+
+    const existingUser = userSnap.data() as User;
+    if (displayName?.trim() && existingUser.displayName !== desiredName) {
+      const updatedUser: User = { ...existingUser, displayName: desiredName };
+      await setDoc(userRef, updatedUser, { merge: true });
+      setUser(updatedUser);
     }
   }, [requireFirebase]);
 
